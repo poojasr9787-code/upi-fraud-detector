@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fake Screenshot Detector</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --surface: #0b1220;
+      --border: rgba(148, 163, 184, 0.25);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.16);
+      --green-border: rgba(34, 197, 94, 0.6);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.16);
+      --red-border: rgba(239, 68, 68, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 24px;
+    }
+
+    .upload-section {
+      background: var(--surface);
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      padding: 22px 16px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .upload-btn {
+      display: inline-block;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.98rem;
+      padding: 12px 24px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .upload-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .upload-btn:active {
+      transform: scale(0.98);
+    }
+
+    .file-info {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .preview-wrap {
+      margin-top: 14px;
+      display: none;
+      justify-content: center;
+    }
+
+    .preview-wrap img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      object-fit: contain;
+    }
+
+    .check-btn {
+      width: 100%;
+      background: #22c55e;
+      color: #052e16;
+      border: none;
+      border-radius: 12px;
+      padding: 15px 20px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .check-btn:hover {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .check-btn:active {
+      transform: scale(0.99);
+    }
+
+    .result-box {
+      margin-top: 24px;
+      padding: 26px 20px;
+      border-radius: 16px;
+      text-align: center;
+      border: 2px solid;
+    }
+
+    .result-real {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    .result-fake {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+    }
+
+    .verdict {
+      font-size: 2.35rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+
+    .result-real .verdict {
+      color: var(--green);
+    }
+
+    .result-fake .verdict {
+      color: var(--red);
+    }
+
+    .reason {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .checked-file {
+      font-size: 0.85rem;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .result-preview {
+      margin-top: 14px;
+      max-width: 100%;
+      max-height: 200px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      object-fit: contain;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Fake Screenshot Detector</h1>
+    <p class="subtitle">Upload one payment screenshot (.jpg, .jpeg, .png) to verify</p>
+
+    <form method="POST" enctype="multipart/form-data">
+      <div class="upload-section">
+        <input type="file" id="screenshot" name="screenshot" required />
+        <label for="screenshot" class="upload-btn">Upload Screenshot</label>
+        <p class="file-info" id="fileInfo">No file selected</p>
+        <div class="preview-wrap" id="previewWrap">
+          <img id="previewImg" alt="Selected screenshot preview" />
+        </div>
+      </div>
+
+      <button type="submit" class="check-btn">CHECK NOW</button>
+    </form>
+
+    {% if result %}
+    <section class="result-box {{ 'result-fake' if result.is_fake else 'result-real' }}" aria-live="polite">
+      <div class="verdict">{{ result.verdict }}</div>
+      <div class="reason">{{ result.reason }}</div>
+      <div class="checked-file">File: {{ result.filename }}</div>
+      {% if result.preview_uri %}
+      <img class="result-preview" src="{{ result.preview_uri }}" alt="Checked screenshot" />
+      {% endif %}
+    </section>
+    {% endif %}
+  </main>
+
+  <script>
+    const fileInput = document.getElementById("screenshot");
+    const fileInfo = document.getElementById("fileInfo");
+    const previewWrap = document.getElementById("previewWrap");
+    const previewImg = document.getElementById("previewImg");
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        fileInfo.textContent = "No file selected";
+        previewWrap.style.display = "none";
+        previewImg.removeAttribute("src");
+        return;
+      }
+
+      fileInfo.textContent = file.name;
+      if (file.type && file.type.startsWith("image/")) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          previewImg.src = event.target.result;
+          previewWrap.style.display = "flex";
+        };
+        reader.readAsDataURL(file);
+      } else {
+        previewWrap.style.display = "none";
+        previewImg.removeAttribute("src");
+      }
+    });
+  </script>
+</body>
+</html>
